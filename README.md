@@ -1,7 +1,9 @@
-## QuickHullSharp
+# QuickHullSharp
 
+[![NuGet](https://img.shields.io/nuget/v/QuickHullSharp)](https://www.nuget.org/packages/QuickHullSharp)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/QuickHullSharp)](https://www.nuget.org/packages/QuickHullSharp)
 [![Build](https://github.com/HanJaeJoon/QuickHullSharp/actions/workflows/nuget-publish.yml/badge.svg)](https://github.com/HanJaeJoon/QuickHullSharp/actions/workflows/nuget-publish.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 QuickHullSharp computes the 3D convex hull of a point cloud with the QuickHull algorithm.
 It is a pure C# port of [akuukka/quickhull](https://github.com/akuukka/quickhull) by Antti Kuukka,
