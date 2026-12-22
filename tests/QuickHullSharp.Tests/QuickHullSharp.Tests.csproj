@@ -7,6 +7,8 @@
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Run a target whose runtime is not installed (for example net8.0 after its end of support) on the next installed major -->
+    <RollForward>Major</RollForward>
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>

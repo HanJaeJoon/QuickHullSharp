@@ -31,7 +31,7 @@ IReadOnlyList<int> indices = hull.Indices;       // three indices per triangle
 ```
 
 - `ccw` (default `true`): whether the triangles are counter-clockwise seen from outside the hull in a
-  left-handed coordinate system, as upstream defines it. Pass `false` to get triangles whose
+  left-handed coordinate system. Pass `false` to get triangles whose
   right-hand-rule normal `(b - a) x (c - a)` points out of the hull.
 - `useOriginalIndices` (default `false`): when `true`, the indices refer to the input points and
   `Vertices` is a copy of them; otherwise `Vertices` holds only the points on the hull.
@@ -39,10 +39,12 @@ IReadOnlyList<int> indices = hull.Indices;       // three indices per triangle
   scale of the point cloud (default `1e-4` for `Vector3` input, `1e-7` for double input). The scale is the
   largest absolute coordinate, so a point cloud far from the origin keeps less detail: translate it
   near the origin first. A negative or non-finite value throws `ArgumentOutOfRangeException`.
+  Values below about `1e-15`, including `0`, are accepted but let rounding noise count as outside
+  and can yield a hull that folds over itself.
 
-Degenerate input (fewer than four points, or coincident, collinear or coplanar points) still
+Degenerate input (one to three points, or coincident, collinear or coplanar points) still
 yields a closed triangle mesh, which is then flat and can contain zero-area triangles that repeat
-a vertex index.
+a vertex index. An empty point cloud yields an empty hull.
 
 ### Double-precision input
 
@@ -58,6 +60,10 @@ ConvexHull<Vector3D> hull = QuickHull.ComputeHullFromCoordinates(coordinates);
 double path (`1e-7`) is 1000x tighter than the `Vector3` default (`1e-4`), so switching paths changes
 the hull size and speed on dense point clouds: pass the same `epsilon` to both to get comparable results.
 
+The hull is only reliable while the largest absolute coordinate is roughly between `1e-50` and `1e50`.
+Beyond that, intermediate products overflow or underflow and the hull silently collapses to four
+vertices, so rescale such input first. `Vector3` input cannot reach that range.
+
 ### Half edge mesh
 
 `ComputeHullAsMesh` returns the hull as a half edge mesh, which gives quick access to adjacent faces:
@@ -70,6 +76,9 @@ foreach (Face face in mesh.Faces)
     int neighborFace = mesh.HalfEdges[edge.Opp].Face;
 }
 ```
+
+Following `Next` around a face visits its vertices so that the right-hand-rule normal points out of
+the hull, the same orientation as `ComputeHull` with `ccw: false`.
 
 ## Credits
 

@@ -117,7 +117,7 @@ internal sealed class QuickHullBuilder
     private void ReclaimToIndexVectorPool(List<int> list)
     {
         // Huge lists are needed early in the iteration; drop them later to reduce memory usage.
-        if ((list.Count + 1) * 128 < list.Capacity)
+        if ((list.Count + 1L) * 128 < list.Capacity)
         {
             return;
         }
@@ -168,11 +168,11 @@ internal sealed class QuickHullBuilder
         }
 
         // Process faces until the face list is empty.
-        int iter = 0;
+        long iter = 0;
         while (_faceList.Count > 0)
         {
             iter++;
-            if (iter == int.MaxValue)
+            if (iter == long.MaxValue)
             {
                 // Visible face traversal marks visited faces with the iteration counter, so reset it before it overflows.
                 iter = 0;
@@ -573,10 +573,14 @@ internal sealed class QuickHullBuilder
         Vector3D[] baseTriangleVertices = [_vertexData[baseTriangle[0]], _vertexData[baseTriangle[1]], _vertexData[baseTriangle[2]]];
 
         // Next step is to find the 4th vertex of the tetrahedron. We naturally choose the point farthest away from the triangle plane.
-        maxD = _epsilon;
         maxI = 0;
         Vector3D normal = MathUtils.GetTriangleNormal(baseTriangleVertices[0], baseTriangleVertices[1], baseTriangleVertices[2]);
         var trianglePlane = new Plane(normal, baseTriangleVertices[0]);
+
+        // The signed distance is scaled by the length of the unnormalized normal, so scale epsilon to match.
+        // Upstream compares it to the bare epsilon, which makes the planarity test depend on the coordinate unit.
+        double planarThreshold = _epsilon * Math.Sqrt(trianglePlane.SqrNLength);
+        maxD = planarThreshold;
         for (int i = 0; i < vCount; i++)
         {
             double d = Math.Abs(MathUtils.GetSignedDistanceToPlane(_vertexData[i], trianglePlane));
@@ -587,7 +591,7 @@ internal sealed class QuickHullBuilder
             }
         }
 
-        if (maxD == _epsilon)
+        if (maxD == planarThreshold)
         {
             // All the points seem to lie on a 2D subspace of R^3. How to handle this? Well, let's add one extra point to the point cloud so that the convex hull will have volume.
             _planar = true;

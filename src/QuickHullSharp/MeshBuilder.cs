@@ -25,7 +25,7 @@ internal sealed class MeshBuilder
         public Plane P;
         public double MostDistantPointDist;
         public int MostDistantPoint;
-        public int VisibilityCheckedOnIteration;
+        public long VisibilityCheckedOnIteration;
         public bool IsVisibleFaceOnCurrentIteration;
         public bool InFaceStack;
 

@@ -3,7 +3,14 @@ namespace QuickHullSharp;
 /// <summary>
 /// A convex hull as a half edge mesh, which gives quick access to adjacent faces.
 /// </summary>
-/// <typeparam name="TVertex">The vertex type, the same as the input points.</typeparam>
+/// <remarks>
+/// Following <see cref="HalfEdge.Next"/> around a face visits its vertices so that the right-hand-rule normal
+/// points out of the hull (the same orientation as <see cref="QuickHull.ComputeHull"/> with <c>ccw: false</c>).
+/// </remarks>
+/// <typeparam name="TVertex">
+/// The vertex type: <see cref="System.Numerics.Vector3"/> for <see cref="System.Numerics.Vector3"/> input,
+/// <see cref="Vector3D"/> for double-precision coordinates.
+/// </typeparam>
 public sealed class HalfEdgeMesh<TVertex>
 {
     internal HalfEdgeMesh(MeshBuilder builderObject, ReadOnlySpan<TVertex> vertexData)

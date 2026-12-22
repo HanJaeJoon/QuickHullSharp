@@ -6,7 +6,7 @@ namespace QuickHullSharp;
 /// Computes the 3D convex hull of a point cloud with the QuickHull algorithm.
 /// </summary>
 /// <remarks>
-/// The hull is always computed in double precision. Degenerate input (fewer than four points,
+/// The hull is always computed in double precision. Degenerate input (one to three points,
 /// coincident, collinear or coplanar points) still yields a closed but flat triangle mesh, whose triangles
 /// can have zero area or repeat a vertex index.
 /// The methods are thread-safe.
@@ -18,7 +18,7 @@ public static class QuickHull
     /// </summary>
     /// <param name="points">The point cloud. May be empty, which yields an empty hull.</param>
     /// <param name="ccw">
-    /// Whether the triangles are counter-clockwise seen from outside the hull in a left-handed coordinate system, as upstream defines it.
+    /// Whether the triangles are counter-clockwise seen from outside the hull in a left-handed coordinate system.
     /// With <c>false</c> the right-hand-rule normal of each triangle points out of the hull.
     /// </param>
     /// <param name="useOriginalIndices">
@@ -28,6 +28,8 @@ public static class QuickHull
     /// <param name="epsilon">
     /// Minimum distance to a plane to consider a point being on the positive side of it, relative to the scale of the point cloud,
     /// which is its largest absolute coordinate: a point cloud far from the origin keeps less detail.
+    /// Values below about 1e-15, including 0, are accepted but let rounding noise count as outside
+    /// and can yield a hull that folds over itself.
     /// </param>
     /// <returns>The convex hull.</returns>
     /// <exception cref="ArgumentException">A point is not finite.</exception>
@@ -41,9 +43,14 @@ public static class QuickHull
     /// <summary>
     /// Computes the convex hull of a point cloud given in double precision as a triangle mesh.
     /// </summary>
-    /// <param name="coordinates">The point cloud as consecutive (x, y, z) triples. May be empty, which yields an empty hull.</param>
+    /// <param name="coordinates">
+    /// The point cloud as consecutive (x, y, z) triples. May be empty, which yields an empty hull.
+    /// The hull is only reliable while the largest absolute coordinate is roughly between 1e-50 and 1e50;
+    /// beyond that, intermediate products overflow or underflow and the hull silently collapses to four vertices,
+    /// so rescale such input first.
+    /// </param>
     /// <param name="ccw">
-    /// Whether the triangles are counter-clockwise seen from outside the hull in a left-handed coordinate system, as upstream defines it.
+    /// Whether the triangles are counter-clockwise seen from outside the hull in a left-handed coordinate system.
     /// With <c>false</c> the right-hand-rule normal of each triangle points out of the hull.
     /// </param>
     /// <param name="useOriginalIndices">
@@ -53,6 +60,8 @@ public static class QuickHull
     /// <param name="epsilon">
     /// Minimum distance to a plane to consider a point being on the positive side of it, relative to the scale of the point cloud,
     /// which is its largest absolute coordinate: a point cloud far from the origin keeps less detail.
+    /// Values below about 1e-15, including 0, are accepted but let rounding noise count as outside
+    /// and can yield a hull that folds over itself.
     /// </param>
     /// <returns>The convex hull.</returns>
     /// <exception cref="ArgumentException">The length of <paramref name="coordinates"/> is not a multiple of 3, or a coordinate is not finite.</exception>
@@ -71,6 +80,8 @@ public static class QuickHull
     /// <param name="epsilon">
     /// Minimum distance to a plane to consider a point being on the positive side of it, relative to the scale of the point cloud,
     /// which is its largest absolute coordinate: a point cloud far from the origin keeps less detail.
+    /// Values below about 1e-15, including 0, are accepted but let rounding noise count as outside
+    /// and can yield a hull that folds over itself.
     /// </param>
     /// <returns>The convex hull.</returns>
     /// <exception cref="ArgumentException">A point is not finite.</exception>
@@ -84,10 +95,17 @@ public static class QuickHull
     /// <summary>
     /// Computes the convex hull of a point cloud given in double precision as a half edge mesh.
     /// </summary>
-    /// <param name="coordinates">The point cloud as consecutive (x, y, z) triples. May be empty, which yields an empty mesh.</param>
+    /// <param name="coordinates">
+    /// The point cloud as consecutive (x, y, z) triples. May be empty, which yields an empty mesh.
+    /// The hull is only reliable while the largest absolute coordinate is roughly between 1e-50 and 1e50;
+    /// beyond that, intermediate products overflow or underflow and the hull silently collapses to four vertices,
+    /// so rescale such input first.
+    /// </param>
     /// <param name="epsilon">
     /// Minimum distance to a plane to consider a point being on the positive side of it, relative to the scale of the point cloud,
     /// which is its largest absolute coordinate: a point cloud far from the origin keeps less detail.
+    /// Values below about 1e-15, including 0, are accepted but let rounding noise count as outside
+    /// and can yield a hull that folds over itself.
     /// </param>
     /// <returns>The convex hull.</returns>
     /// <exception cref="ArgumentException">The length of <paramref name="coordinates"/> is not a multiple of 3, or a coordinate is not finite.</exception>

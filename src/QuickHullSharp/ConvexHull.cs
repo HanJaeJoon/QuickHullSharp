@@ -3,7 +3,10 @@ namespace QuickHullSharp;
 /// <summary>
 /// A convex hull as a triangle mesh: a vertex buffer and an index buffer.
 /// </summary>
-/// <typeparam name="TVertex">The vertex type, the same as the input points.</typeparam>
+/// <typeparam name="TVertex">
+/// The vertex type: <see cref="System.Numerics.Vector3"/> for <see cref="System.Numerics.Vector3"/> input,
+/// <see cref="Vector3D"/> for double-precision coordinates.
+/// </typeparam>
 public sealed class ConvexHull<TVertex>
 {
     // Construct vertex and index buffers from half edge mesh and point cloud
